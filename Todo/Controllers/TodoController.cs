@@ -7,7 +7,7 @@ namespace Todo.Controllers
 {
     [Authorize]
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/todo")]
     public class TodoController : ControllerBase
     {
         private readonly TodoService TodoService;

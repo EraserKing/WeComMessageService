@@ -16,8 +16,6 @@ namespace Mikan.Services
         public const string MikanSiteUrl = "https://mikanime.tv";
         private static readonly HttpClient HttpClient = new();
 
-        // The episode id ends up in a URL path, so only accept the shape Mikan itself uses.
-        private static readonly Regex EpisodeIdRegex = new("^[A-Za-z0-9]{1,32}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
         private static readonly Regex TorrentLinkRegex = new("href=\\\"(.+\\.torrent)\\\"");
         private static readonly Regex EpisodeTitleRegex = new("<p class=\\\"episode-title\\\">(.+)</p>");
 
@@ -81,12 +79,15 @@ namespace Mikan.Services
 
         public async Task<AddEpisodeResult> AddEpisodeById(string? episodeId)
         {
-            if (string.IsNullOrWhiteSpace(episodeId) || !EpisodeIdRegex.IsMatch(episodeId))
+            if (string.IsNullOrWhiteSpace(episodeId))
             {
-                return AddEpisodeResult.Invalid("Episode ID 不合法。");
+                return AddEpisodeResult.Invalid("需要一个 Episode ID。");
             }
 
-            var taskUrl = $"{MikanSiteUrl}/Home/Episode/{episodeId}";
+            // Escaped, so the id stays a single path segment whatever it contains. Whether the id
+            // exists is Mikan's answer to give, not ours.
+            episodeId = episodeId.Trim();
+            var taskUrl = $"{MikanSiteUrl}/Home/Episode/{Uri.EscapeDataString(episodeId)}";
 
             HttpResponseMessage episodePageResponse;
             string episodePageString;

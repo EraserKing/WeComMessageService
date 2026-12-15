@@ -94,7 +94,7 @@
 
     var response;
     try {
-      response = await fetch('/api/Mikan/addEpisode', {
+      response = await fetch('/api/mikan/addEpisode', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

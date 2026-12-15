@@ -205,12 +205,12 @@ would produce `https://bot.example.com/mikan/pages/mikan/…` and 404.
 | `POST` | `/plain` | `X-API-Key` — **DEBUG builds only** | Inject a plaintext message without encryption |
 | `POST` | `/api/AppConfigRefresh/refresh` | none (Event Grid) | Azure App Configuration change notification |
 | `POST` | `/api/AppConfigRefresh/forcerefresh` | `X-API-Key` | Force a configuration reload |
-| `POST` | `/api/Mikan/addEpisode` | `X-API-Key` | Add an episode to qBittorrent (`{"episodeId":"…"}`) |
-| `GET` | `/api/Todo` | `X-API-Key` | List todo items, nearest date first |
-| `POST` | `/api/Todo` | `X-API-Key` | Create a todo item |
-| `PUT` | `/api/Todo/{id}` | `X-API-Key` | Update a todo item |
-| `DELETE` | `/api/Todo/{id}` | `X-API-Key` | Delete a todo item |
-| `POST` | `/api/Todo/{id}/complete` | `X-API-Key` | Complete one date of an item |
+| `POST` | `/api/mikan/addEpisode` | `X-API-Key` | Add an episode to qBittorrent (`{"episodeId":"…"}`) |
+| `GET` | `/api/todo` | `X-API-Key` | List todo items, nearest date first |
+| `POST` | `/api/todo` | `X-API-Key` | Create a todo item |
+| `PUT` | `/api/todo/{id}` | `X-API-Key` | Update a todo item |
+| `DELETE` | `/api/todo/{id}` | `X-API-Key` | Delete a todo item |
+| `POST` | `/api/todo/{id}/complete` | `X-API-Key` | Complete one date of an item |
 | `POST` | `/api/done` | `X-API-Key` | Same operation, in the shape the e-ink device sends |
 | `GET` | `/api/todo.json` | `X-API-Key` | Compact feed consumed by the e-ink device |
 | `GET` | `/pages/todo/` | none | Todo management page |
@@ -254,10 +254,14 @@ X-API-Key: <Api:Key>
 Both pages are plain HTML, CSS and JavaScript served by the host. No build step, no CDN, no
 framework — they work on a LAN with no internet access.
 
-| Page | URL | Purpose |
+| Page | URL | Fields to fill in |
 | --- | --- | --- |
-| Todo | `/pages/todo/` | Connect with a base URL and API key, then create, edit, complete and delete items. |
-| Mikan | `/pages/mikan/?episodeId=…&key=…` | Opened from a WeCom notification; adds that episode and shows whether qBittorrent accepted it. It falls back to a form when the parameters are missing. |
+| Todo | `/pages/todo/` | **Base URL**: the origin of this service, for example `https://bot.example.com` or `http://192.168.2.26:5170`. It is prefilled with the origin the page was loaded from, so normally you only have to fill in **X-API-Key**. Both are kept in `localStorage` of that browser, so the next visit goes straight to the list. |
+| Mikan | `/pages/mikan/?episodeId=…&key=…` | Nothing: the notification link carries both values and the page adds the episode on load. Opening `/pages/mikan/` directly asks for an **Episode ID** (the id from the Mikan page, the long hex string in `/Home/Episode/<id>`) and the **X-API-Key**. |
+
+If the reverse proxy adds a `Content-Security-Policy`, keep the Todo page's base URL on the page's
+own origin (the prefilled value) unless `connect-src` allows the other one; a request to a different
+origin is refused by the browser before it leaves the page.
 
 The Mikan notification embeds the API key in the link so the page can act on its own. The page
 removes the key from the address bar as soon as it has been read and sends `Referrer-Policy:
@@ -421,7 +425,7 @@ In the `Development` environment the host listens on `http://*:5170`, so the pag
 For a quick manual test of the API:
 
 ```bash
-curl -s -H "X-API-Key: $KEY" http://localhost:5170/api/Todo
+curl -s -H "X-API-Key: $KEY" http://localhost:5170/api/todo
 ```
 
 `EnsureCreated` runs at startup for both `DebtReminder` and `Todo`, so both
@@ -435,7 +439,7 @@ BASE=http://localhost:5170 KEY=$KEY ./tools/smoke.sh
 ```
 
 `tools/smoke.sh` checks routing, the key gate and the static pages. It expects
-`GET /api/Todo` and `GET /api/todo.json` to return `200`; pass `EXPECT_TODO=skip` to leave the
+`GET /api/todo` and `GET /api/todo.json` to return `200`; pass `EXPECT_TODO=skip` to leave the
 storage-backed checks out, for example when no Cosmos DB account is configured.
 
 ---
@@ -478,7 +482,7 @@ server {
 ```
 
 nginx checks regular expression locations in the order they appear and stops at the first match, so
-`^/api/` and `^/pages/` have to be written before the app id rule — otherwise `/api/Todo` would match
+`^/api/` and `^/pages/` have to be written before the app id rule — otherwise `/api/todo` would match
 `^(?<app_id>[\w-]+)/` with `app_id = api` and be rewritten to `/Todo`. The `^` anchor keeps the two
 rules from matching paths that merely contain `/api/` or `/pages/`.
 

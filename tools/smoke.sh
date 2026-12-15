@@ -4,7 +4,7 @@
 #   BASE=http://localhost:5170 KEY=secret ./tools/smoke.sh
 #
 # Checks routing, the API key gate and the static pages. Nothing here needs Cosmos DB or the
-# outside world. The three endpoints that need storage ("GET /api/Todo", "GET /api/todo.json",
+# outside world. The three endpoints that need storage ("GET /api/todo", "GET /api/todo.json",
 # "POST /api/done") are expected to answer 200/400. Set EXPECT_TODO=skip when the instance runs
 # without a Cosmos account; they are then skipped instead of failing.
 #
@@ -74,27 +74,27 @@ check "GET /unknown without key" 401 GET "/unknown"
 echo
 echo "the key is required"
 without_key
-check "GET /api/Todo without key"               401 GET  "/api/Todo"
+check "GET /api/todo without key"               401 GET  "/api/todo"
 check "GET /api/todo.json without key"         401 GET  "/api/todo.json"
 check "GET /api/todo/123 without key"           401 GET  "/api/todo/123"
 check "POST /api/done without key"              401 POST "/api/done" '{"id":"x","date":"2026-10-28"}'
-check "POST /api/Mikan/addEpisode without key"  401 POST "/api/Mikan/addEpisode" '{"episodeId":"abc"}'
+check "POST /api/mikan/addEpisode without key"  401 POST "/api/mikan/addEpisode" '{"episodeId":"abc"}'
 check "POST /plain without key"                 401 POST "/plain"
 check "POST forcerefresh without key"           401 POST "/api/AppConfigRefresh/forcerefresh"
 header="X-API-Key: wrong"
-check "GET /api/Todo with a wrong key"          401 GET  "/api/Todo"
+check "GET /api/todo with a wrong key"          401 GET  "/api/todo"
 
 echo
 echo "the key is accepted"
 with_key
-check "POST /api/Mikan bad id"                  400 POST "/api/Mikan/addEpisode" '{"episodeId":"../etc"}'
-check "POST /api/Mikan empty id"                400 POST "/api/Mikan/addEpisode" '{"episodeId":""}'
+check "POST /api/mikan empty id"                400 POST "/api/mikan/addEpisode" '{"episodeId":""}'
+check "POST /api/mikan blank id"                400 POST "/api/mikan/addEpisode" '{"episodeId":"   "}'
 check "GET /unknown with key"                   404 GET  "/unknown"
 if [[ "$EXPECT_TODO" == "skip" ]]; then
   echo "skip the storage backed checks: EXPECT_TODO=skip"
 else
   check "POST /api/done without a date"         400 POST "/api/done" '{"id":"00000000000000000000000000000000"}'
-  check "GET /api/Todo"                         200 GET  "/api/Todo"
+  check "GET /api/todo"                         200 GET  "/api/todo"
   check "GET /api/todo.json"                   200 GET  "/api/todo.json"
 fi
 

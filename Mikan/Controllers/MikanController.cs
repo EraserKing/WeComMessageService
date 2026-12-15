@@ -9,7 +9,7 @@ namespace Mikan.Controllers
     // This is not working when added as an application part in the main project
     // Manually add route controller in endpoint for each method
     [Authorize]
-    [Route("api/[controller]")]
+    [Route("api/mikan")]
     [ApiController]
     public class MikanController : ControllerBase
     {

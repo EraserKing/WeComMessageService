@@ -77,8 +77,14 @@
 
   /* ---------------- helpers ---------------- */
 
+  function joinUrl(base, path) {
+    return base + (path.charAt(0) === '/' ? path : '/' + path);
+  }
+
   function normalizeBase(value) {
     var base = (value || '').trim().replace(/\/+$/, '');
+    // Accepting the url of this page is friendlier than making the user trim it by hand.
+    base = base.replace(/\/pages\/todo$/i, '');
     if (!base) {
       throw new Error('请填写 Base URL。');
     }
@@ -169,7 +175,7 @@
       init.body = JSON.stringify(opts.body);
     }
 
-    return fetch(state.baseUrl + path, init).then(function (response) {
+    return fetch(joinUrl(state.baseUrl, path), init).then(function (response) {
       return response.text().then(function (text) {
         var payload = null;
         if (text) {
@@ -208,7 +214,13 @@
   }
 
   async function connect(base, key, quiet) {
-    state.baseUrl = normalizeBase(base);
+    try {
+      state.baseUrl = normalizeBase(base || defaultBase());
+    } catch (error) {
+      showConnect(error.message);
+      return;
+    }
+
     state.key = (key || '').trim();
 
     if (!state.key) {
@@ -220,7 +232,7 @@
     showError(el.connectError, '');
 
     try {
-      var data = await api('api/Todo');
+      var data = await api('/api/todo');
       state.items = (data && data.items) || [];
       localStorage.setItem(STORAGE_BASE, state.baseUrl);
       localStorage.setItem(STORAGE_KEY, state.key);
@@ -247,7 +259,7 @@
 
   async function refresh(quiet) {
     try {
-      var data = await api('api/Todo');
+      var data = await api('/api/todo');
       state.items = (data && data.items) || [];
       render();
     } catch (error) {
@@ -381,7 +393,7 @@
     }
 
     try {
-      await api('api/Todo/' + encodeURIComponent(item.id), { method: 'DELETE' });
+      await api('/api/todo/' + encodeURIComponent(item.id), { method: 'DELETE' });
       await refresh(true);
       toast('已删除');
     } catch (error) {
@@ -591,9 +603,9 @@
 
     try {
       if (state.editing.id) {
-        await api('api/Todo/' + encodeURIComponent(state.editing.id), { method: 'PUT', body: payload });
+        await api('/api/todo/' + encodeURIComponent(state.editing.id), { method: 'PUT', body: payload });
       } else {
-        await api('api/Todo', { method: 'POST', body: payload });
+        await api('/api/todo', { method: 'POST', body: payload });
       }
 
       el.editor.close();
@@ -659,7 +671,7 @@
     }
 
     try {
-      var result = await api('api/Todo/' + encodeURIComponent(item.id) + '/complete', {
+      var result = await api('/api/todo/' + encodeURIComponent(item.id) + '/complete', {
         method: 'POST',
         body: { date: date }
       });

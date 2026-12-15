@@ -1,3 +1,5 @@
+using System.Net;
+
 namespace Mikan.Models
 {
     public class MikanCacheItem
@@ -25,7 +27,9 @@ namespace Mikan.Models
                 url += $"&key={Uri.EscapeDataString(apiKey)}";
             }
 
-            return $"{Key}: {Title}{Environment.NewLine}{url}";
+            // A WeCom text message is rendered as HTML, so the whole line stays one link with the
+            // number and the title as its text. & must be escaped for the attribute to be valid.
+            return $"<a href=\"{WebUtility.HtmlEncode(url)}\">{WebUtility.HtmlEncode($"{Key}: {Title}")}</a>";
         }
     }
 }
