@@ -203,5 +203,11 @@ static void MountStatic(WebApplication app, string folder, string requestPath)
 
     var provider = new PhysicalFileProvider(root);
     app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = provider, RequestPath = requestPath });
-    app.UseStaticFiles(new StaticFileOptions { FileProvider = provider, RequestPath = requestPath });
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = provider,
+        RequestPath = requestPath,
+        // A redeploy must reach the browser on the next load; the etag still makes it a 304.
+        OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache"
+    });
 }

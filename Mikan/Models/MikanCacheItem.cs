@@ -1,5 +1,3 @@
-using System.Net;
-
 namespace Mikan.Models
 {
     public class MikanCacheItem
@@ -27,9 +25,10 @@ namespace Mikan.Models
                 url += $"&key={Uri.EscapeDataString(apiKey)}";
             }
 
-            // A WeCom text message is rendered as HTML, so the whole line stays one link with the
-            // number and the title as its text. & must be escaped for the attribute to be valid.
-            return $"<a href=\"{WebUtility.HtmlEncode(url)}\">{WebUtility.HtmlEncode($"{Key}: {Title}")}</a>";
+            // A WeCom text message is rendered as its own HTML and the entity is *not* decoded, so
+            // the href has to carry a raw & or the page never receives "key". Browsers accept it:
+            // a bare & is only special when it starts a known entity.
+            return $"<a href=\"{url}\">{Key}: {Title}</a>";
         }
     }
 }

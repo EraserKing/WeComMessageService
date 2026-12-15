@@ -16,7 +16,9 @@
     key: document.getElementById('keyInput')
   };
 
-  var params = new URLSearchParams(window.location.search);
+  // Some clients keep the href's entities instead of decoding them, so "&amp;key=" has to work
+  // as well as "&key=".
+  var params = new URLSearchParams(window.location.search.replace(/&amp;/g, '&'));
   var state = {
     episodeId: (params.get('episodeId') || '').trim(),
     key: (params.get('key') || '').trim()
