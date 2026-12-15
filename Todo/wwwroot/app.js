@@ -15,7 +15,7 @@
   var WEEKDAY_CN = { mon: '一', tue: '二', wed: '三', thu: '四', fri: '五', sat: '六', sun: '日' };
   var KIND_LABEL = { once: '一次', several: '多次', recurring: '重复' };
   var MAX_RULES = 4;
-  var BUILD = '2026-10-24.4';
+  var BUILD = '2026-10-24.5';
 
   var el = {
     connect: document.getElementById('connect'),
@@ -413,8 +413,8 @@
     state.editing = {
       id: item ? item.id : null,
       kind: item ? item.kind : 'once',
-      dates: item && item.kind !== 'recurring' ? item.dates.slice() : [],
-      rules: item ? item.repeat.slice() : []
+      dates: item && item.kind !== 'recurring' && Array.isArray(item.dates) ? item.dates.slice() : [],
+      rules: item && Array.isArray(item.repeat) ? item.repeat.slice() : []
     };
 
     el.editorTitle.textContent = item ? '编辑待办' : '新建待办';
