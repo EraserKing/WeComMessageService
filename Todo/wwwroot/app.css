@@ -602,3 +602,10 @@ h2 {
     flex: 1;
   }
 }
+
+.build {
+  margin: 16px 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-align: center;
+}

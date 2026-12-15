@@ -15,6 +15,7 @@
   var WEEKDAY_CN = { mon: '一', tue: '二', wed: '三', thu: '四', fri: '五', sat: '六', sun: '日' };
   var KIND_LABEL = { once: '一次', several: '多次', recurring: '重复' };
   var MAX_RULES = 4;
+  var BUILD = '2026-10-24.4';
 
   var el = {
     connect: document.getElementById('connect'),
@@ -63,7 +64,8 @@
     completeError: document.getElementById('completeError'),
     cancelComplete: document.getElementById('cancelComplete'),
 
-    toast: document.getElementById('toast')
+    toast: document.getElementById('toast'),
+    buildLine: document.getElementById('buildLine')
   };
 
   var state = {
@@ -77,14 +79,15 @@
 
   /* ---------------- helpers ---------------- */
 
-  function joinUrl(base, path) {
-    return base + (path.charAt(0) === '/' ? path : '/' + path);
+  // Resolving the path against the base is the only join that cannot go wrong: a trailing slash,
+  // a path such as /pages/todo or a port on the base are all handled by the browser, so
+  // "https://host" + "api/todo" can never become "https://hostapi/todo" again.
+  function apiUrl(path) {
+    return new URL(path, state.baseUrl).href;
   }
 
   function normalizeBase(value) {
-    var base = (value || '').trim().replace(/\/+$/, '');
-    // Accepting the url of this page is friendlier than making the user trim it by hand.
-    base = base.replace(/\/pages\/todo$/i, '');
+    var base = (value || '').trim();
     if (!base) {
       throw new Error('请填写 Base URL。');
     }
@@ -175,7 +178,7 @@
       init.body = JSON.stringify(opts.body);
     }
 
-    return fetch(joinUrl(state.baseUrl, path), init).then(function (response) {
+    return fetch(apiUrl(path), init).then(function (response) {
       return response.text().then(function (text) {
         var payload = null;
         if (text) {
@@ -248,7 +251,10 @@
       } else if (error.status) {
         showConnect(error.message);
       } else {
-        showConnect('无法连接 ' + state.baseUrl + '，请检查地址、网络和服务状态。');
+        // The url is shown on purpose: a proxy that rewrites or a policy that blocks the request
+        // is impossible to tell apart otherwise.
+        showConnect('无法连接 ' + apiUrl('/api/todo') + '（' + (error.message || '网络错误') +
+          '）。请检查地址、证书，以及代理是否允许该地址。');
       }
     } finally {
       el.connectButton.disabled = false;
@@ -758,6 +764,9 @@
     option.textContent = month + ' 月';
     el.yearlyMonth.appendChild(option);
   }
+
+  el.buildLine.textContent = 'app.js ' + BUILD;
+  console.info('[todo] build ' + BUILD);
 
   (function boot() {
     var savedBase = localStorage.getItem(STORAGE_BASE) || '';
