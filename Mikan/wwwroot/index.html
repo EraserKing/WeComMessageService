@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>添加剧集 · Mikan</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main class="card">
+    <header class="card-head">
+      <p class="eyebrow">Mikan</p>
+      <h1>添加剧集</h1>
+      <p class="sub" id="sub">正在读取链接…</p>
+    </header>
+
+    <section class="status" id="status" aria-live="polite">
+      <div class="spinner" id="spinner" aria-hidden="true"></div>
+      <div class="status-icon" id="icon" hidden aria-hidden="true"></div>
+      <h2 id="status-title">正在添加…</h2>
+      <p class="detail" id="status-detail"></p>
+    </section>
+
+    <div class="actions" id="actions" hidden>
+      <button type="button" id="retry" class="button secondary">重试</button>
+      <button type="button" id="edit" class="button ghost">换一个</button>
+    </div>
+
+    <form class="form" id="form" hidden>
+      <label class="field">
+        <span>Episode ID</span>
+        <input id="episodeInput" name="episodeId" type="text" autocomplete="off"
+               autocapitalize="off" spellcheck="false" placeholder="例如 3a9f2c1b">
+      </label>
+      <label class="field">
+        <span>API Key</span>
+        <input id="keyInput" name="key" type="password" autocomplete="off"
+               autocapitalize="off" spellcheck="false" placeholder="X-API-Key">
+      </label>
+      <button type="submit" class="button primary" id="submit">添加到 qBittorrent</button>
+      <p class="hint">Key 只用于这一次请求，不会保存在浏览器里。</p>
+    </form>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

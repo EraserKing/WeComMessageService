@@ -1,4 +1,4 @@
-﻿namespace Mikan.Models
+namespace Mikan.Models
 {
     public class MikanCacheItem
     {
@@ -8,10 +8,24 @@
         public int Key { get; set; }
         public string EpisodeId { get; set; }
 
-        public string MakeCardContent(string publicHost)
+        /// <summary>
+        /// One line of a WeCom notification: the title, then the management page that adds the
+        /// episode when opened. The key travels in the link so the page can act on its own.
+        /// </summary>
+        public string MakeCardContent(string publicHost, string apiKey)
         {
-            return (string.IsNullOrEmpty(EpisodeId) || string.IsNullOrEmpty(publicHost)) ? $"{Key}: {Title}" :
-                @$"<a href=""{publicHost}/mikan/addEpisode?episodeId={EpisodeId}"">{Key}: {Title}</a>";
+            if (string.IsNullOrEmpty(EpisodeId) || string.IsNullOrEmpty(publicHost))
+            {
+                return $"{Key}: {Title}";
+            }
+
+            var url = $"{publicHost.TrimEnd('/')}/pages/mikan/?episodeId={Uri.EscapeDataString(EpisodeId)}";
+            if (!string.IsNullOrEmpty(apiKey))
+            {
+                url += $"&key={Uri.EscapeDataString(apiKey)}";
+            }
+
+            return $"{Key}: {Title}{Environment.NewLine}{url}";
         }
     }
 }

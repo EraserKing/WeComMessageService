@@ -20,6 +20,7 @@
     <ProjectReference Include="..\Qinglong\Qinglong.csproj" />
     <ProjectReference Include="..\Synology\Synology.csproj" />
     <ProjectReference Include="..\TeamsPresence\TeamsPresence.csproj" />
+    <ProjectReference Include="..\Todo\Todo.csproj" />
     <ProjectReference Include="..\Utilities\Utilities.csproj" />
     <ProjectReference Include="..\WeComCommon\WeComCommon.csproj" />
   </ItemGroup>

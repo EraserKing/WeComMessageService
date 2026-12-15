@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using WeComMessageService.Models;
 using WeComMessageService.Utilities;
@@ -19,6 +20,7 @@ namespace WeComMessageService.Controllers
             Logger = logger;
         }
 
+        [AllowAnonymous]
         [HttpPost("refresh")]
         public async Task<IActionResult> Post(SubscriptionValidationEvent[] sve)
         {
@@ -35,6 +37,7 @@ namespace WeComMessageService.Controllers
             return Ok(new { validationResponse = sve.FirstOrDefault()?.data.validationCode });
         }
 
+        [Authorize]
         [HttpPost("forcerefresh")]
         public async Task<IActionResult> Post()
         {

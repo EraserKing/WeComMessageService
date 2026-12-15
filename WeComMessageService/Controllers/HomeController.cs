@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using System.Text;
@@ -58,6 +59,7 @@ namespace WeComMessageService.Controllers
             return WXBizMsgCrypts.First(x => string.Equals(appId, x.Key, StringComparison.OrdinalIgnoreCase)).Value;
         }
 
+        [AllowAnonymous]
         [HttpGet("/")]
         public ActionResult<string> VerifyUrl(string msg_signature, string timestamp, string nonce, string echostr)
         {
@@ -78,6 +80,7 @@ namespace WeComMessageService.Controllers
             return Ok(sEchoStr);
         }
 
+        [AllowAnonymous]
         [HttpPost("/")]
         public async Task<ActionResult<string>> ReceiveMessageAsync([FromQuery] string msg_signature, [FromQuery] string timestamp, [FromQuery] string nonce)
         {
@@ -143,6 +146,7 @@ namespace WeComMessageService.Controllers
         }
 
 #if DEBUG
+        [Authorize]
         [HttpPost("/plain")]
         public async Task<ActionResult<string>> ReceivePlainMessageAsync()
         {

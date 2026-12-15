@@ -1,5 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Mikan.Exceptions;
+using Mikan.Models;
 using Qbittorrent.Services;
 using System.Net;
 using System.Text.RegularExpressions;
@@ -14,6 +15,11 @@ namespace Mikan.Services
 
         public const string MikanSiteUrl = "https://mikanime.tv";
         private static readonly HttpClient HttpClient = new();
+
+        // The episode id ends up in a URL path, so only accept the shape Mikan itself uses.
+        private static readonly Regex EpisodeIdRegex = new("^[A-Za-z0-9]{1,32}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        private static readonly Regex TorrentLinkRegex = new("href=\\\"(.+\\.torrent)\\\"");
+        private static readonly Regex EpisodeTitleRegex = new("<p class=\\\"episode-title\\\">(.+)</p>");
 
         public MikanService(ILogger<MikanService> logger, MikanBackgroundService mikanBackgroundService, QbittorrentService qbittorrentService)
         {
@@ -73,28 +79,59 @@ namespace Mikan.Services
             }
         }
 
-        public async Task<string> AddEpisodeById(string episodeId)
+        public async Task<AddEpisodeResult> AddEpisodeById(string? episodeId)
         {
+            if (string.IsNullOrWhiteSpace(episodeId) || !EpisodeIdRegex.IsMatch(episodeId))
+            {
+                return AddEpisodeResult.Invalid("Episode ID 不合法。");
+            }
+
             var taskUrl = $"{MikanSiteUrl}/Home/Episode/{episodeId}";
-            var episodePageResponse = await HttpClient.GetAsync(taskUrl);
-            var episodePageString = await episodePageResponse.Content.ReadAsStringAsync();
-            var episodeMatch = new Regex(@"href=\""(.+\.torrent)\""").Match(episodePageString);
-            if (episodeMatch.Success)
+
+            HttpResponseMessage episodePageResponse;
+            string episodePageString;
+            try
             {
-                var torrentFinalUrl = MikanSiteUrl + episodeMatch.Groups[1].Value;
+                episodePageResponse = await HttpClient.GetAsync(taskUrl);
+                episodePageString = await episodePageResponse.Content.ReadAsStringAsync();
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception, "MIKAN: Unable to fetch the page of episode {EpisodeId}", episodeId);
+                return AddEpisodeResult.Upstream("无法连接 Mikan，请稍后再试。");
+            }
+
+            if (!episodePageResponse.IsSuccessStatusCode)
+            {
+                Logger.LogInformation("MIKAN: Episode {EpisodeId} answered {StatusCode}", episodeId, (int)episodePageResponse.StatusCode);
+                return AddEpisodeResult.NotFound($"找不到这一集（{episodeId}）。");
+            }
+
+            var episodeMatch = TorrentLinkRegex.Match(episodePageString);
+            if (!episodeMatch.Success)
+            {
+                Logger.LogInformation("MIKAN: No torrent link on the page of episode {EpisodeId}", episodeId);
+                return AddEpisodeResult.NotFound("这一集没有可下载的种子，可能已经下架。");
+            }
+
+            var link = episodeMatch.Groups[1].Value;
+            var torrentFinalUrl = link.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? link : MikanSiteUrl + link;
+
+            var episodeNameMatch = EpisodeTitleRegex.Match(episodePageString);
+            var episodeName = episodeNameMatch.Success ? WebUtility.HtmlDecode(episodeNameMatch.Groups[1].Value) : $"Episode {episodeId}";
+
+            try
+            {
                 await QbittorrentService.AddItem(torrentFinalUrl);
-
-                var episodeNameMatch = new Regex(@"<p class=\""episode-title\"">(.+)</p>").Match(episodePageString);
-                var episodeName = episodeNameMatch.Success ? WebUtility.HtmlDecode(episodeNameMatch.Groups[1].Value) : "Unknown Episode";
-
-                Logger.LogInformation("MIKAN: Added torrent url {TorrentUrl} for {EpisodeName}", torrentFinalUrl, episodeName);
-                return $"Added torrent for {torrentFinalUrl} for {episodeName}";
             }
-            else
+            catch (Exception exception)
             {
-                Logger.LogInformation("MIKAN: No episode found for this episode ID {EpisodeId}", episodeId);
-                return $"No episode found for this episode ID {episodeId}";
+                Logger.LogError(exception, "MIKAN: qBittorrent rejected {TorrentUrl}", torrentFinalUrl);
+                return AddEpisodeResult.Upstream("qBittorrent 没有接受这个种子，请检查客户端状态。");
             }
+
+            Logger.LogInformation("MIKAN: Added torrent url {TorrentUrl} for {EpisodeName}", torrentFinalUrl, episodeName);
+            return AddEpisodeResult.Ok(episodeName, $"已添加到 qBittorrent：{episodeName}");
         }
     }
 }

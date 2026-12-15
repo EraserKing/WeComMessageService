@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>待办</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main class="shell">
+    <!-- Connect: the service address and the shared API key -->
+    <section class="card connect" id="connect">
+      <p class="eyebrow">WeCom Message Service</p>
+      <h1>待办</h1>
+      <p class="sub">填写服务地址和 API Key 后开始管理。两个值只保存在这台浏览器里。</p>
+
+      <form class="form" id="connectForm">
+        <label class="field">
+          <span>Base URL</span>
+          <input id="baseInput" type="url" inputmode="url" autocomplete="off"
+                 autocapitalize="off" spellcheck="false" placeholder="http://192.168.2.26:8080">
+        </label>
+        <label class="field">
+          <span>X-API-Key</span>
+          <input id="keyInput" type="password" autocomplete="off" autocapitalize="off"
+                 spellcheck="false" placeholder="Api:Key">
+        </label>
+        <p class="error" id="connectError" hidden></p>
+        <button class="button primary" type="submit" id="connectButton">连接</button>
+      </form>
+    </section>
+
+    <!-- List -->
+    <section class="app" id="app" hidden>
+      <header class="bar">
+        <div class="bar-title">
+          <p class="eyebrow">待办</p>
+          <h1 id="appTitle">列表</h1>
+        </div>
+        <div class="bar-actions">
+          <button class="button ghost" type="button" id="settingsButton">设置</button>
+          <button class="button primary" type="button" id="newButton">新建</button>
+        </div>
+      </header>
+
+      <p class="status-line" id="statusLine"></p>
+
+      <ul class="list" id="list"></ul>
+      <div class="empty" id="empty" hidden>
+        <p>还没有待办。</p>
+        <button class="button secondary" type="button" id="emptyNew">新建第一条</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Editor -->
+  <dialog class="dialog" id="editor">
+    <form class="dialog-body" id="editorForm">
+      <h2 id="editorTitle">新建待办</h2>
+
+      <div class="grid2">
+        <label class="field">
+          <span>名称</span>
+          <input id="nameInput" type="text" maxlength="64" autocomplete="off" required>
+        </label>
+        <label class="field">
+          <span>分类</span>
+          <input id="categoryInput" type="text" maxlength="16" autocomplete="off" placeholder="可选">
+        </label>
+      </div>
+
+      <div class="tabs" id="kindTabs" role="tablist">
+        <button class="tab" type="button" data-kind="once">一次</button>
+        <button class="tab" type="button" data-kind="several">多次</button>
+        <button class="tab" type="button" data-kind="recurring">重复</button>
+      </div>
+
+      <div class="pane" id="oncePane">
+        <label class="field">
+          <span>日期</span>
+          <input id="onceDate" type="date">
+        </label>
+      </div>
+
+      <div class="pane" id="severalPane" hidden>
+        <span class="pane-label">日期（互相独立，完成一个少一个）</span>
+        <div class="date-rows" id="dateRows"></div>
+        <button class="button secondary small" type="button" id="addDate">添加日期</button>
+      </div>
+
+      <div class="pane" id="recurringPane" hidden>
+        <span class="pane-label">重复规则（最多 4 条，重复任务不能完成）</span>
+        <div class="chips" id="ruleChips"></div>
+        <div class="rule-builder">
+          <select id="ruleType" aria-label="规则类型">
+            <option value="weekly">每周</option>
+            <option value="monthly">每月</option>
+            <option value="yearly">每年</option>
+          </select>
+          <div class="weekdays" id="weeklyParams"></div>
+          <input id="monthlyDay" type="number" min="1" max="31" value="1" inputmode="numeric"
+                 aria-label="每月几号" hidden>
+          <div class="yearly" id="yearlyParams" hidden>
+            <select id="yearlyMonth" aria-label="月份"></select>
+            <input id="yearlyDay" type="number" min="1" max="31" value="1" inputmode="numeric" aria-label="日">
+          </div>
+          <button class="button secondary small" type="button" id="addRule">添加规则</button>
+        </div>
+      </div>
+
+      <label class="field compact">
+        <span>提前提醒天数（保存下来，屏幕暂不显示）</span>
+        <input id="leadInput" type="number" min="0" max="365" value="0" inputmode="numeric">
+      </label>
+
+      <p class="error" id="editorError" hidden></p>
+
+      <div class="dialog-actions">
+        <button class="button ghost" type="button" id="cancelEdit">取消</button>
+        <button class="button primary" type="submit" id="saveEdit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Complete confirmation -->
+  <dialog class="dialog" id="completeDialog">
+    <form class="dialog-body" id="completeForm">
+      <h2>完成待办</h2>
+      <p class="sub" id="completeText"></p>
+      <div class="date-rows" id="completeDates"></div>
+      <p class="error" id="completeError" hidden></p>
+      <div class="dialog-actions">
+        <button class="button ghost" type="button" id="cancelComplete">取消</button>
+        <button class="button primary" type="submit" id="confirmComplete">确认完成</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

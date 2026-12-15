@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Options;
 using Microsoft.SyndicationFeed.Rss;
 using Microsoft.SyndicationFeed;
 using System.Xml;
@@ -19,6 +19,7 @@ namespace Mikan.Services
 
         private readonly ILogger<MikanBackgroundService> Logger;
         private readonly IOptions<MikanServiceConfiguration> Options;
+        private readonly IOptions<ApiConfiguration> ApiOptions;
         private readonly IServiceProvider ServiceProvider;
 
         public readonly List<MikanCacheItem> AvailableItems = new List<MikanCacheItem>();
@@ -29,14 +30,30 @@ namespace Mikan.Services
 
         private readonly Regex episodeIdRegex = new Regex(@"([a-f\d]+)\.torrent", RegexOptions.Compiled);
 
-        public MikanBackgroundService(IServiceProvider serviceProvider, ILogger<MikanBackgroundService> logger, IOptions<MikanServiceConfiguration> options)
+        public MikanBackgroundService(IServiceProvider serviceProvider, ILogger<MikanBackgroundService> logger, IOptions<MikanServiceConfiguration> options, IOptions<ApiConfiguration> apiOptions)
         {
             Logger = logger;
             Options = options;
+            ApiOptions = apiOptions;
             ServiceProvider = serviceProvider;
         }
 
         private SemaphoreSlim UpdateCacheItemLock = new SemaphoreSlim(1);
+
+        // The timer callbacks are async void, so anything escaping them tears the process down.
+        // Reporting a failure must therefore never throw: the WeCom push needs configuration that
+        // may itself be the thing that is broken.
+        private async Task ReportTimerFailureQuietlyAsync(Exception exception, string context)
+        {
+            try
+            {
+                await ReportTimerFailureAsync(exception, context);
+            }
+            catch (Exception reportException)
+            {
+                Logger.LogError(reportException, "MIKAN: failed to report {Context} failure", context);
+            }
+        }
 
         private async Task ReportTimerFailureAsync(Exception exception, string context)
         {
@@ -71,7 +88,7 @@ namespace Mikan.Services
                 }
                 catch (Exception ex)
                 {
-                    await ReportTimerFailureAsync(ex, "MIKAN refresh timer");
+                    await ReportTimerFailureQuietlyAsync(ex, "MIKAN refresh timer");
                 }
             }, null, 20, 3600 * 1000);
         }
@@ -96,14 +113,14 @@ namespace Mikan.Services
                 }
                 catch (Exception ex)
                 {
-                    await ReportTimerFailureAsync(ex, "MIKAN clear timer");
+                    await ReportTimerFailureQuietlyAsync(ex, "MIKAN clear timer");
                 }
             }, null, 0, 3600 * 1000);
         }
 
         public IEnumerable<string> ListItems()
         {
-            return AvailableItems.Select(ci => ci.MakeCardContent(Options.Value.PublicHost));
+            return AvailableItems.Select(ci => ci.MakeCardContent(Options.Value.PublicHost, ApiOptions.Value.Key));
         }
 
         public async Task<string> Refresh()
@@ -173,7 +190,7 @@ namespace Mikan.Services
             if (newItems.Count > 0)
             {
                 Logger.LogInformation("MIKAN: Found {ItemCount} items to send {HostInfo}", newItems.Count, string.IsNullOrEmpty(Options.Value.PublicHost) ? "without public host" : "with public host " + Options.Value.PublicHost);
-                string content = string.Join($"{Environment.NewLine}{Environment.NewLine}", newItems.Select(x => x.MakeCardContent(Options.Value.PublicHost)));
+                string content = string.Join($"{Environment.NewLine}{Environment.NewLine}", newItems.Select(x => x.MakeCardContent(Options.Value.PublicHost, ApiOptions.Value.Key)));
                 Logger.LogTrace("{Content}", content);
                 return content;
             }

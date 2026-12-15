@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Synology", "Synology\Synolo
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeamsPresence", "TeamsPresence\TeamsPresence.csproj", "{049F0F89-2AC2-4EAD-8EB9-99DBE46AFD75}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Todo", "Todo\Todo.csproj", "{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -167,6 +169,18 @@ Global
 		{049F0F89-2AC2-4EAD-8EB9-99DBE46AFD75}.Release|x64.Build.0 = Release|Any CPU
 		{049F0F89-2AC2-4EAD-8EB9-99DBE46AFD75}.Release|x86.ActiveCfg = Release|Any CPU
 		{049F0F89-2AC2-4EAD-8EB9-99DBE46AFD75}.Release|x86.Build.0 = Release|Any CPU
+		{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}.Debug|x64.Build.0 = Debug|Any CPU
+		{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}.Debug|x86.Build.0 = Debug|Any CPU
+		{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}.Release|x64.ActiveCfg = Release|Any CPU
+		{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}.Release|x64.Build.0 = Release|Any CPU
+		{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}.Release|x86.ActiveCfg = Release|Any CPU
+		{0DF0D214-7E34-4CEB-9BE4-B4B7E89F8043}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

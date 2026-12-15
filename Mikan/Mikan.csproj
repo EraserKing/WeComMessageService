@@ -10,6 +10,10 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.12" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Served by the host from /mikan. -->
+    <Content Include="wwwroot\**" Link="wwwroot\mikan\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Qbittorrent\Qbittorrent.csproj" />
     <ProjectReference Include="..\WeComCommon\WeComCommon.csproj" />
   </ItemGroup>
