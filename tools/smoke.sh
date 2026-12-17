@@ -5,8 +5,8 @@
 #
 # Checks routing, the API key gate and the static pages. Nothing here needs Cosmos DB or the
 # outside world. The three endpoints that need storage ("GET /api/todo", "GET /api/todo.json",
-# "POST /api/done") are expected to answer 200/400. Set EXPECT_TODO=skip when the instance runs
-# without a Cosmos account; they are then skipped instead of failing.
+# "POST /api/todo/{id}/complete") are expected to answer 200/400. Set EXPECT_TODO=skip when the
+# instance runs without a Cosmos account; they are then skipped instead of failing.
 #
 # Every check prints "ok" or "FAIL" and the script exits non-zero when something is wrong.
 
@@ -77,7 +77,7 @@ without_key
 check "GET /api/todo without key"               401 GET  "/api/todo"
 check "GET /api/todo.json without key"         401 GET  "/api/todo.json"
 check "GET /api/todo/123 without key"           401 GET  "/api/todo/123"
-check "POST /api/done without key"              401 POST "/api/done" '{"id":"x","date":"2026-10-28"}'
+check "POST /api/todo/{id}/complete without key" 401 POST "/api/todo/123/complete" '{"date":"2026-10-28"}'
 check "POST /api/mikan/addEpisode without key"  401 POST "/api/mikan/addEpisode" '{"episodeId":"abc"}'
 check "POST /plain without key"                 401 POST "/plain"
 check "POST forcerefresh without key"           401 POST "/api/AppConfigRefresh/forcerefresh"
@@ -93,7 +93,7 @@ check "GET /unknown with key"                   404 GET  "/unknown"
 if [[ "$EXPECT_TODO" == "skip" ]]; then
   echo "skip the storage backed checks: EXPECT_TODO=skip"
 else
-  check "POST /api/done without a date"         400 POST "/api/done" '{"id":"00000000000000000000000000000000"}'
+  check "POST /api/todo/{id}/complete without a date" 400 POST "/api/todo/00000000000000000000000000000000/complete" '{}'
   check "GET /api/todo"                         200 GET  "/api/todo"
   check "GET /api/todo.json"                   200 GET  "/api/todo.json"
 fi

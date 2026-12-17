@@ -68,26 +68,6 @@ namespace Todo.Controllers
             return ToActionResult(await TodoService.CompleteAsync(id, request.Date));
         }
 
-        /// <summary>
-        /// Same operation in the shape the e-ink device sends. Kept as its own route because the
-        /// firmware has no concept of REST paths.
-        /// </summary>
-        [HttpPost("/api/done")]
-        public async Task<IActionResult> Done([FromBody] DoneRequest request)
-        {
-            if (string.IsNullOrWhiteSpace(request.Id))
-            {
-                return BadRequest(new ApiError("id is required"));
-            }
-
-            if (string.IsNullOrWhiteSpace(request.Date))
-            {
-                return BadRequest(new ApiError("date is required"));
-            }
-
-            return ToActionResult(await TodoService.CompleteAsync(request.Id, request.Date));
-        }
-
         /// <summary>Compact feed consumed by the e-ink device. Do not change the wire shape.</summary>
         [HttpGet("/api/todo.json")]
         public async Task<ActionResult<TodoFeedResponse>> Feed()

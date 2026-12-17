@@ -55,15 +55,6 @@ namespace Todo.Models
         public string? Date { get; set; }
     }
 
-    public class DoneRequest
-    {
-        [JsonPropertyName("id")]
-        public string? Id { get; set; }
-
-        [JsonPropertyName("date")]
-        public string? Date { get; set; }
-    }
-
     public class ApiError
     {
         [JsonPropertyName("success")]

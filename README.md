@@ -211,7 +211,6 @@ would produce `https://bot.example.com/mikan/pages/mikan/…` and 404.
 | `PUT` | `/api/todo/{id}` | `X-API-Key` | Update a todo item |
 | `DELETE` | `/api/todo/{id}` | `X-API-Key` | Delete a todo item |
 | `POST` | `/api/todo/{id}/complete` | `X-API-Key` | Complete one date of an item |
-| `POST` | `/api/done` | `X-API-Key` | Same operation, in the shape the e-ink device sends |
 | `GET` | `/api/todo.json` | `X-API-Key` | Compact feed consumed by the e-ink device |
 | `GET` | `/pages/todo/` | none | Todo management page |
 | `GET` | `/pages/mikan/` | none | Mikan add-episode page |
@@ -403,9 +402,10 @@ The e-ink device consumes a compact feed that must not change shape:
 ```
 
 `repeat` is always an array (the device also accepts a single string). The device completes a task
-by posting `{"id":"…","date":"2026-11-15"}` to `/api/done` and then fetching `/api/todo.json` again.
+by posting `{"date":"2026-11-15"}` to `/api/todo/{id}/complete` and then fetching
+`/api/todo.json` again.
 Both requests must carry the `X-API-Key` header — the firmware keeps it in `API_KEY` in
-`main/app_config.h` next to the two URLs.
+`main/app_config.h` next to `SERVER_BASE`.
 
 ---
 
