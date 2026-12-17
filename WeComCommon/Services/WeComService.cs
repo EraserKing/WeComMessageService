@@ -100,6 +100,12 @@ namespace WeComCommon.Services
 
         public async Task<WeComInstanceReply> ReplyMessageAsync(WeComReceiveMessage receiveMessage)
         {
+            if (!string.Equals(receiveMessage.MsgType, "text", StringComparison.OrdinalIgnoreCase))
+            {
+                Logger.LogInformation("WECOMSERVICE: Ignoring non-text message type {MsgType} for agent {AgentID}", receiveMessage.MsgType, receiveMessage.AgentID);
+                return null!;
+            }
+
             if (!Processors.ContainsKey(receiveMessage.AgentID))
             {
                 return WeComInstanceReply.Create(receiveMessage.ToUserName, receiveMessage.FromUserName, "该应用未设置对应处理程序");
