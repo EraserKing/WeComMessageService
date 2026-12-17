@@ -379,6 +379,20 @@ requested day does not exist (`monthly:31` in February means the 28th or 29th).
 | --- | --- |
 | `待办` | List the items, nearest date first |
 | `完成 <n>` | Complete the next date of item `n` |
+| `0120 0122 [提前天数] 内容` | Add a one-off (`0120`) or several-date (`0120 0122`) item |
+| `RW25 [提前天数] 内容` | Add a weekly recurring item: `1`=Mon … `7`=Sun, so `RW25` is Tuesday/Friday |
+| `RM1 5 20 [提前天数] 内容` | Add a monthly recurring item on the listed days |
+| `RY 0130 0220 [提前天数] 内容` | Add a yearly recurring item on the listed month/day pairs |
+
+Chat add commands use MMDD dates. Each date resolves to the nearest occurrence on or after
+today: `0120` sent in October becomes January 20 of the next year, and `0229` goes to the next
+leap year. `RW`, `RM` and `RY` may have a space after the prefix (`RW25` and `RW 25` are
+equivalent; `RM1 5 20` and `RM 1 5 20` are equivalent; `RY 0130 0220` and `RY0130 0220` are
+equivalent). The optional lead is one digit (`0`-`9`; omitted or `0` means the firmware's
+default of 3 days). Content is required and may contain spaces. For `RM`, a final single-digit
+number before the content is the lead; write a final one-digit day with a leading zero
+(for example `03`) when it is a day rather than the lead. At most 4 repeat rules are allowed
+by the existing validator (for example, `RW` can list at most four weekdays).
 
 Items are stored in Cosmos DB (`Todo` database, `Todos` container). The Todo service is always
 registered — there is no enable switch — so `ConnectionStrings:TodoContext` has to be present in App

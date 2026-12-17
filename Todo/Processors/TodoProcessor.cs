@@ -62,15 +62,70 @@ namespace Todo.Processors
                 return Task.FromResult<WeComInstanceReply>(null!);
             }
 
+            var add = TodoCommandParser.ParseAdd(command, TodoClock.Today());
+            if (add.Status == TodoAddParseStatus.Ok)
+            {
+                weComService.RunInBackground(receiveMessage, async () =>
+                {
+                    string text;
+                    try
+                    {
+                        var item = await TodoService.CreateAsync(add.Item!);
+                        text = BuildAddedMessage(item);
+                    }
+                    catch (TodoValidationException ex)
+                    {
+                        text = $"添加失败：{ex.Message}";
+                    }
+
+                    await weComService.SendMessageAsync(WeComRegularMessage.CreateTextMessage(
+                        receiveMessage.AgentID, receiveMessage.FromUserName, text));
+                });
+
+                return Task.FromResult<WeComInstanceReply>(null!);
+            }
+
+            if (add.Status == TodoAddParseStatus.Error)
+            {
+                return Task.FromResult(WeComInstanceReply.Create(
+                    receiveMessage.ToUserName,
+                    receiveMessage.FromUserName,
+                    "添加失败：" + add.Error + Environment.NewLine + HelpText));
+            }
+
             return Task.FromResult(WeComInstanceReply.Create(
                 receiveMessage.ToUserName,
                 receiveMessage.FromUserName,
-                string.Join(Environment.NewLine, new[]
+                HelpText));
+        }
+
+        private const string HelpText =
+            "有效的命令为：\n" +
+            "待办：列出所有待办事项\n" +
+            "完成 {编号}：完成该事项的下一个日期\n" +
+            "添加：0120 0122 [提前天数] 内容\n" +
+            "每周重复：RW25 [提前天数] 内容\n" +
+            "每月重复：RM1 5 20 [提前天数] 内容\n" +
+            "每年重复：RY 0130 0220 [提前天数] 内容";
+
+        private static string BuildAddedMessage(TodoItem item)
+        {
+            string when;
+            if (item.Repeat.Count > 0)
+            {
+                when = TodoRules.RepeatLabel(item);
+            }
+            else
+            {
+                when = string.Join("、", item.Dates.Select(raw =>
                 {
-                    "有效的命令为：",
-                    "待办：列出所有待办事项",
-                    "完成 {编号}：完成该事项的下一个日期",
-                })));
+                    var date = TodoRules.ParseDate(raw)!.Value;
+                    return $"{date.Year}/{date.Month:00}/{date.Day:00}";
+                }));
+            }
+
+            var lead = item.LeadDays > 0 ? $"（提前{item.LeadDays}天）" : string.Empty;
+            return $"已添加：{when} {item.Name}{lead}";
         }
 
         private async Task<string> BuildListAsync()
